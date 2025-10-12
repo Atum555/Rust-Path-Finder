@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use crate::GraphError;
 use crate::{Edge, EdgeId};
 use crate::{Node, NodeId};
+use GraphError::*;
 
 pub struct Graph<N, E> {
     // Node list stored as a hash map
@@ -32,12 +33,32 @@ impl<N, E> Graph<N, E> {
         &self.nodes
     }
 
+    pub fn node(&self, id: NodeId) -> Result<&Node<N>, GraphError> {
+        self.nodes.get(&id).ok_or(NodeNotFound(id))
+    }
+
+    pub fn node_mut(&mut self, id: NodeId) -> Result<&mut Node<N>, GraphError> {
+        self.nodes.get_mut(&id).ok_or(NodeNotFound(id))
+    }
+
+    pub fn edges(&self) -> &HashMap<EdgeId, Edge<E>> {
+        &self.edges
+    }
+
+    pub fn edge(&self, id: EdgeId) -> Result<&Edge<E>, GraphError> {
+        self.edges.get(&id).ok_or(EdgeNotFound(id))
+    }
+
+    pub fn edge_mut(&mut self, id: EdgeId) -> Result<&mut Edge<E>, GraphError> {
+        self.edges.get_mut(&id).ok_or(EdgeNotFound(id))
+    }
+
     pub fn add_node(&mut self, data: N) -> NodeId {
         // Update node ID
         self.current_node_id += 1;
 
         // Create Node and insert it
-        let node = Node::new(data);
+        let node = Node::new(self.current_node_id, data);
         if self.nodes.insert(self.current_node_id, node).is_some() {
             panic!("Trying to insert a node with a repeated key");
         }
@@ -54,12 +75,12 @@ impl<N, E> Graph<N, E> {
     ) -> Result<EdgeId, GraphError> {
         // Verify that the first node exists
         if !self.nodes.contains_key(&from_id) {
-            return Err(GraphError::NodeNotFound(from_id));
+            return Err(NodeNotFound(from_id));
         };
 
         // Verify that the second node exists
         if !self.nodes.contains_key(&to_id) {
-            return Err(GraphError::NodeNotFound(to_id));
+            return Err(NodeNotFound(to_id));
         };
 
         let from_node = self.nodes.get(&from_id).unwrap();
@@ -68,7 +89,7 @@ impl<N, E> Graph<N, E> {
         // Verify that this edge doesn't exist yet
         match from_node.outgoing.get(&to_id) {
             Some(edge_id) => {
-                return Err(GraphError::EdgeAlreadyExists {
+                return Err(EdgeAlreadyExists {
                     from_id,
                     to_id,
                     edge_id: *edge_id,
@@ -86,7 +107,7 @@ impl<N, E> Graph<N, E> {
         self.current_edge_id += 1;
 
         // Create Edge and store it in the graph
-        let edge = Edge::new(from_id, to_id, data);
+        let edge = Edge::new(self.current_edge_id, from_id, to_id, data);
         if self.edges.insert(self.current_edge_id, edge).is_some() {
             panic!("Trying to insert an edge with a repeated key");
         }

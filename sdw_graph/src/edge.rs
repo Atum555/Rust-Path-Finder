@@ -2,25 +2,35 @@ use crate::{EdgeId, NodeId};
 
 #[derive(Debug)]
 pub struct Edge<T> {
+    // Internal Edge data
+    id: EdgeId,
+    data: T,
+
     // Connections - IDs of connecting Nodes
     from: NodeId,
     to: NodeId,
-
-    // Internal Edge data
-    data: T,
 
     // Reverse Edge
     reverse: Option<EdgeId>,
 }
 
 impl<T> Edge<T> {
-    pub fn new(from: NodeId, to: NodeId, data: T) -> Self {
+    pub fn new(id: EdgeId, from: NodeId, to: NodeId, data: T) -> Self {
         Self {
+            id,
             from,
             to,
             data,
             reverse: None,
         }
+    }
+
+    pub fn id(&self) -> EdgeId {
+        self.id
+    }
+
+    pub fn data(&self) -> &T {
+        &self.data
     }
 
     pub fn from(&self) -> NodeId {
@@ -29,10 +39,6 @@ impl<T> Edge<T> {
 
     pub fn to(&self) -> NodeId {
         self.to
-    }
-
-    pub fn data(&self) -> &T {
-        &self.data
     }
 
     pub fn reverse(&self) -> Option<EdgeId> {

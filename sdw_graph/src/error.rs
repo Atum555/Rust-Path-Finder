@@ -3,6 +3,7 @@ use crate::{EdgeId, NodeId};
 #[derive(Debug)]
 pub enum GraphError {
     NodeNotFound(NodeId),
+    EdgeNotFound(EdgeId),
     EdgeAlreadyExists {
         from_id: NodeId,
         to_id: NodeId,
