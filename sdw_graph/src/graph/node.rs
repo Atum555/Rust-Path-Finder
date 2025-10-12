@@ -1,5 +1,6 @@
-use crate::edge::EdgeId;
 use std::collections::HashMap;
+
+use crate::graph::edge::EdgeId;
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub struct NodeId(u64);
@@ -12,6 +13,12 @@ pub struct Node<NodeData, AlgoNodeData> {
 
     data: NodeData,
     algorithm_data: AlgoNodeData,
+}
+
+impl NodeId {
+    pub(super) fn increment(&mut self) {
+        self.0 += 1;
+    }
 }
 
 impl std::fmt::Debug for NodeId {
@@ -31,7 +38,7 @@ impl<NodeData, AlgoNodeData> Node<NodeData, AlgoNodeData>
 where
     AlgoNodeData: Default,
 {
-    fn new(id: NodeId, data: NodeData) -> Self {
+    pub(super) fn new(id: NodeId, data: NodeData) -> Self {
         Self {
             id,
             incoming: HashMap::new(),

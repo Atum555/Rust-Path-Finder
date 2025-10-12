@@ -1,4 +1,4 @@
-use crate::{edge::EdgeId, node::NodeId};
+use crate::graph::{edge::EdgeId, node::NodeId};
 
 #[derive(Debug)]
 pub enum GraphError {
