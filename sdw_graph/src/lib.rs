@@ -1,1 +1,3 @@
 mod graph;
+
+use graph::*;
