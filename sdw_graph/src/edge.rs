@@ -1,55 +1,44 @@
-use crate::{EdgeId, NodeId};
+use crate::node::NodeId;
 
-#[derive(Debug)]
-pub struct Edge<T> {
-    // Internal Edge data
-    id: EdgeId,
-    data: T,
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct EdgeId(pub u64);
 
-    // Connections - IDs of connecting Nodes
-    from: NodeId,
-    to: NodeId,
-
-    // Reverse Edge
-    reverse: Option<EdgeId>,
+impl std::fmt::Debug for EdgeId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // always print inline, even if f.alternate() is true
+        write!(f, "EdgeId({})", self.0)
+    }
 }
 
-impl<T> Edge<T> {
-    pub fn new(id: EdgeId, from: NodeId, to: NodeId, data: T) -> Self {
+impl std::fmt::Display for EdgeId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.0)
+    }
+}
+
+#[derive(Debug)]
+pub struct Edge<EdgeData, AlgoEdgeData> {
+    id: EdgeId,
+    from: NodeId,
+    to: NodeId,
+    reverse: Option<EdgeId>,
+
+    data: EdgeData,
+    algorithm_data: AlgoEdgeData,
+}
+
+impl<EdgeData, AlgoEdgeData> Edge<EdgeData, AlgoEdgeData>
+where
+    AlgoEdgeData: Default,
+{
+    fn new(id: EdgeId, from: NodeId, to: NodeId, data: EdgeData) -> Self {
         Self {
             id,
             from,
             to,
-            data,
             reverse: None,
+            data,
+            algorithm_data: Default::default(),
         }
-    }
-
-    pub fn id(&self) -> EdgeId {
-        self.id
-    }
-
-    pub fn data(&self) -> &T {
-        &self.data
-    }
-
-    pub fn from(&self) -> NodeId {
-        self.from
-    }
-
-    pub fn to(&self) -> NodeId {
-        self.to
-    }
-
-    pub fn reverse(&self) -> Option<EdgeId> {
-        self.reverse
-    }
-
-    pub fn set_reverse(&mut self, reverse: EdgeId) {
-        self.reverse = Some(reverse);
-    }
-
-    pub fn clear_reverse(&mut self) {
-        self.reverse = None;
     }
 }

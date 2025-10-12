@@ -1,39 +1,43 @@
+use crate::edge::EdgeId;
 use std::collections::HashMap;
 
-use crate::{EdgeId, NodeId, Weight};
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct NodeId(u64);
 
 #[derive(Debug)]
-pub struct Node<T> {
-    // Internal Node data
+pub struct Node<NodeData, AlgoNodeData> {
     id: NodeId,
-    data: T,
-
-    // Connections
     pub incoming: HashMap<NodeId, EdgeId>,
     pub outgoing: HashMap<NodeId, EdgeId>,
 
-    // Algorithm Data
-    pub distance: Weight,
-    pub predecessor: Option<NodeId>,
+    data: NodeData,
+    algorithm_data: AlgoNodeData,
 }
 
-impl<T> Node<T> {
-    pub fn new(id: NodeId, data: T) -> Self {
+impl std::fmt::Debug for NodeId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // always print inline, even if f.alternate() is true
+        write!(f, "NodeId({})", self.0)
+    }
+}
+
+impl std::fmt::Display for NodeId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.0)
+    }
+}
+
+impl<NodeData, AlgoNodeData> Node<NodeData, AlgoNodeData>
+where
+    AlgoNodeData: Default,
+{
+    fn new(id: NodeId, data: NodeData) -> Self {
         Self {
             id,
-            data: data,
             incoming: HashMap::new(),
             outgoing: HashMap::new(),
-            distance: Weight::default(),
-            predecessor: None,
+            data,
+            algorithm_data: Default::default(),
         }
-    }
-
-    pub fn id(&self) -> NodeId {
-        self.id
-    }
-
-    pub fn data(&self) -> &T {
-        &self.data
     }
 }
