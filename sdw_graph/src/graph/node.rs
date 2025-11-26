@@ -1,12 +1,14 @@
 use std::collections::HashMap;
 
-use crate::graph::edge::EdgeId;
+use crate::algorithms::AlgoNodeData;
+
+use super::edge::EdgeId;
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub struct NodeId(u64);
 
 #[derive(Debug)]
-pub struct Node<NodeData, AlgoNodeData> {
+pub struct Node<NodeData> {
     id: NodeId,
     pub incoming: HashMap<NodeId, EdgeId>,
     pub outgoing: HashMap<NodeId, EdgeId>,
@@ -34,11 +36,8 @@ impl std::fmt::Display for NodeId {
     }
 }
 
-impl<NodeData, AlgoNodeData> Node<NodeData, AlgoNodeData>
-where
-    AlgoNodeData: Default,
-{
-    pub(super) fn new(id: NodeId, data: NodeData) -> Self {
+impl<N> Node<N> {
+    pub(super) fn new(id: NodeId, data: N) -> Self {
         Self {
             id,
             incoming: HashMap::new(),

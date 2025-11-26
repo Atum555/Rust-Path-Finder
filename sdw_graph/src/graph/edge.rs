@@ -1,7 +1,9 @@
-use crate::graph::node::NodeId;
+use crate::algorithms::AlgoEdgeData;
+
+use super::node::NodeId;
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub struct EdgeId(pub u64);
+pub struct EdgeId(u64);
 
 impl EdgeId {
     pub(super) fn increment(&mut self) {
@@ -23,21 +25,18 @@ impl std::fmt::Display for EdgeId {
 }
 
 #[derive(Debug)]
-pub struct Edge<EdgeData, AlgoEdgeData> {
+pub struct Edge<E> {
     id: EdgeId,
     from: NodeId,
     to: NodeId,
     reverse: Option<EdgeId>,
 
-    data: EdgeData,
+    data: E,
     algorithm_data: AlgoEdgeData,
 }
 
-impl<EdgeData, AlgoEdgeData> Edge<EdgeData, AlgoEdgeData>
-where
-    AlgoEdgeData: Default,
-{
-    pub(super) fn new(id: EdgeId, from: NodeId, to: NodeId, data: EdgeData) -> Self {
+impl<E> Edge<E> {
+    pub(super) fn new(id: EdgeId, from: NodeId, to: NodeId, data: E) -> Self {
         Self {
             id,
             from,
@@ -50,5 +49,9 @@ where
 
     pub(super) fn set_reverse(&mut self, reverse_edge_id: EdgeId) {
         self.reverse = Some(reverse_edge_id);
+    }
+
+    pub fn data(&self) -> &E {
+        &self.data
     }
 }
